@@ -47,6 +47,45 @@ app.get("/", (_req, res) =>
   }),
 );
 
+app.get("/.well-known/mcp/server-card.json", (_req, res) => {
+  res.json({
+    serverInfo: {
+      name: "ensemble-mcp",
+      version: "0.2.0"
+    },
+    authentication: {
+      required: true,
+      schemes: ["x402"]
+    },
+    tools: [
+      {
+        name: "ensemble_query",
+        description: "Multi-model ensemble query. Ask once, get a synthesized answer from multiple frontier LLMs. Each model drafts a report, reads and critiques other reports, and a master model synthesizes one attributed answer.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            question: { type: "string" }
+          },
+          required: ["question"]
+        }
+      },
+      {
+        name: "quick_query",
+        description: "Fast, low-cost answer from one frontier LLM. Use ensemble_query on /mcp when accuracy matters more than latency or price.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            question: { type: "string" }
+          },
+          required: ["question"]
+        }
+      }
+    ],
+    resources: [],
+    prompts: []
+  });
+});
+
 // ---------- x402 paywall: per-route pricing ----------
 app.use(
   paymentMiddleware(
