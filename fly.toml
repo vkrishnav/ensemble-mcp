@@ -14,7 +14,7 @@
 #   fly scale vm performance-1x
 
 app = "ensemble-mcp"           # change to a globally unique name before first deploy
-primary_region = "sea"         # Seattle — close to Base RPC endpoints
+primary_region = "sjc"         # San Jose — close to Base RPC endpoints
 
 [build]
   dockerfile = "Dockerfile"
