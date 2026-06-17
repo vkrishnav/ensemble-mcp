@@ -47,7 +47,11 @@ app.get("/", (_req, res) =>
   }),
 );
 
-app.get("/.well-known/mcp/server-card.json", (_req, res) => {
+app.get([
+  "/.well-known/mcp/server-card.json",
+  "/mcp/.well-known/mcp/server-card.json",
+  "/mcp-lite/.well-known/mcp/server-card.json"
+], (_req, res) => {
   res.json({
     serverInfo: {
       name: "ensemble-mcp",
