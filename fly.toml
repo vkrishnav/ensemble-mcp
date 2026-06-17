@@ -1,0 +1,53 @@
+# fly.toml — deploy ensemble-mcp to Fly.io.
+#
+# Usage (one-time):
+#   brew install flyctl          # or: curl -L https://fly.io/install.sh | sh
+#   fly auth login
+#   fly launch --no-deploy       # creates app, sets region; say yes to use this config
+#   fly secrets set PAY_TO_ADDRESS=0xYOUR_WALLET ANTHROPIC_API_KEY=sk-...
+#   fly deploy
+#
+# After first deploy, update secrets with:
+#   fly secrets set KEY=VALUE
+#
+# Scale up if latency matters:
+#   fly scale vm performance-1x
+
+app = "ensemble-mcp"           # change to a globally unique name before first deploy
+primary_region = "sea"         # Seattle — close to Base RPC endpoints
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"   # zero cost when idle
+  auto_start_machines = true
+  min_machines_running = 0      # bump to 1 for always-on (avoids cold starts)
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 50
+    soft_limit = 25
+
+[[vm]]
+  size = "shared-cpu-1x"        # ~$5/mo; upgrade to performance-1x if needed
+
+[env]
+  PORT          = "3000"
+  NODE_ENV      = "production"
+  X402_NETWORK  = "base-sepolia"
+  PRICE_USD     = "$0.05"
+  PRICE_LITE_USD = "$0.01"
+  FACILITATOR_URL = "https://x402.org/facilitator"
+  MASTER_MODEL  = "claude-sonnet-4-6"
+  OPENAI_MODEL  = "gpt-4o"
+  GEMINI_MODEL  = "gemini-2.0-flash"
+  REPORTS_DIR   = "/app/reports"
+
+# Secrets (set via `fly secrets set`, never committed):
+#   PAY_TO_ADDRESS
+#   ANTHROPIC_API_KEY
+#   OPENAI_API_KEY
+#   GEMINI_API_KEY

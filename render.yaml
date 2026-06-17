@@ -1,0 +1,64 @@
+# render.yaml — deploy ensemble-mcp to Render.com in one click.
+#
+# Usage:
+#   1. Push this repo to GitHub (public or private).
+#   2. Go to render.com → New → Blueprint → point at the repo.
+#   3. Render detects this file and creates the service.
+#   4. Fill in the environment variables marked sync:false in the Render dashboard.
+#
+# One-click deploy button (add to README after pushing):
+#   [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
+services:
+  - type: web
+    name: ensemble-mcp
+    runtime: docker          # uses Dockerfile in repo root
+    region: oregon
+    plan: starter            # $7/mo — upgrade to standard for more RAM if GPT/Gemini latency spikes
+    healthCheckPath: /health
+
+    envVars:
+      # ---- Payment (x402) ----
+      - key: PAY_TO_ADDRESS
+        sync: false          # set in dashboard — your Base wallet that receives USDC
+
+      - key: X402_NETWORK
+        value: base-sepolia  # change to "base" when going live on mainnet
+
+      - key: PRICE_USD
+        value: "$0.05"       # premium ensemble tier
+
+      - key: PRICE_LITE_USD
+        value: "$0.01"       # lite single-model tier
+
+      - key: FACILITATOR_URL
+        value: https://x402.org/facilitator   # swap for CDP mainnet facilitator on launch
+
+      # ---- Model API keys (set at least one) ----
+      - key: ANTHROPIC_API_KEY
+        sync: false
+
+      - key: OPENAI_API_KEY
+        sync: false
+
+      - key: GEMINI_API_KEY
+        sync: false
+
+      # ---- Optional overrides ----
+      - key: MASTER_MODEL
+        value: claude-sonnet-4-6
+
+      - key: OPENAI_MODEL
+        value: gpt-4o
+
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+
+      - key: PORT
+        value: "3000"
+
+      - key: REPORTS_DIR
+        value: /app/reports
+
+      - key: NODE_ENV
+        value: production
